@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>COIN COLLECTOR — TANGA TO‘PLASH | Premium Arcade</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-wrapper">
+        <!-- YUQORI HUD PANELI -->
+        <header id="hud" class="hidden">
+            <div class="hud-stats">
+                <div class="stat-box gold-glow">
+                    <span class="stat-label">COINS</span>
+                    <span id="hud-coins" class="stat-value">0</span>
+                </div>
+                <div class="stat-box blue-glow">
+                    <span class="stat-label">SCORE</span>
+                    <span id="hud-score" class="stat-value">0</span>
+                </div>
+                <div class="stat-box purple-glow">
+                    <span class="stat-label">LEVEL</span>
+                    <span id="hud-level" class="stat-value">1 / 5</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">TIME</span>
+                    <span id="hud-time" class="stat-value">60s</span>
+                </div>
+                <div class="stat-box red-glow">
+                    <span class="stat-label">LIVES</span>
+                    <span id="hud-lives" class="stat-value">❤️❤️❤️</span>
+                </div>
+                <div class="stat-box gold-glow">
+                    <span class="stat-label">BEST SCORE</span>
+                    <span id="hud-best" class="stat-value">0</span>
+                </div>
+            </div>
+
+            <div class="hud-controls">
+                <button id="btn-sound" class="icon-btn" title="Ovozni yoqish/o'chirish">🔊</button>
+                <button id="btn-pause" class="icon-btn" title="Pauza">⏸️</button>
+                <button id="btn-restart-hud" class="icon-btn" title="Qayta boshlash">🔄</button>
+            </div>
+        </header>
+
+        <!-- ASOSIY O'YIN MAYDONI (CANVAS) -->
+        <main id="canvas-container">
+            <canvas id="gameCanvas"></canvas>
+
+            <!-- START MENYUSI -->
+            <div id="start-screen" class="overlay active">
+                <div class="modal-card">
+                    <div class="badge">PREMIUM ARCADE EDITION</div>
+                    <h1 class="game-title">COIN COLLECTOR</h1>
+                    <p class="game-subtitle">TANGA TO‘PLASH</p>
+
+                    <div class="selection-group">
+                        <label>QAHRAMONNI TANLANG:</label>
+                        <div class="options-row" id="char-selector">
+                            <button class="select-btn active" data-char="cyber">
+                                <span class="char-preview cyber-dot"></span>
+                                <span>Cyber Bot</span>
+                            </button>
+                            <button class="select-btn" data-char="gold">
+                                <span class="char-preview gold-dot"></span>
+                                <span>Solar Knight</span>
+                            </button>
+                            <button class="select-btn" data-char="neon">
+                                <span class="char-preview neon-dot"></span>
+                                <span>Plasma Runner</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="selection-group">
+                        <label>XARITANI TANLANG:</label>
+                        <div class="options-row" id="map-selector">
+                            <button class="select-btn active" data-map="grid">Cyber Grid</button>
+                            <button class="select-btn" data-map="abyss">Deep Abyss</button>
+                            <button class="select-btn" data-map="matrix">Gold Vault</button>
+                        </div>
+                    </div>
+
+                    <div class="coin-legend">
+                        <span>🟡 Oltin: +10</span>
+                        <span>⚪ Kumush: +20</span>
+                        <span>💎 Olmos: +50</span>
+                        <span>🌟 Bonus: +100 & Vaqt</span>
+                    </div>
+
+                    <div class="menu-footer">
+                        <div class="best-record">ENG YUQORI NATIJA: <span id="menu-best-score">0</span></div>
+                        <button id="btn-play" class="primary-btn">PLAY — BOSHLASH</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAUZA OYNASI -->
+            <div id="pause-screen" class="overlay">
+                <div class="modal-card compact">
+                    <h2 class="modal-title blue-text">O‘YIN TO‘XTATILDI</h2>
+                    <p class="modal-desc">Hozirgi natijangiz saqlanib turibdi</p>
+                    <div class="action-buttons">
+                        <button id="btn-resume" class="primary-btn">RESUME — DAVOM ETISH</button>
+                        <button id="btn-restart-pause" class="secondary-btn">RESTART — QAYTA BOSHLASH</button>
+                        <button id="btn-menu-pause" class="secondary-btn">BOSH MENYU</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LEVEL O'TISH XABARI -->
+            <div id="level-banner" class="banner hidden">
+                <h2 id="level-banner-text">LEVEL 2</h2>
+                <p>Tezlik oshdi! Ehtiyot bo‘ling!</p>
+            </div>
+
+            <!-- GAME OVER OYNASI -->
+            <div id="gameover-screen" class="overlay">
+                <div class="modal-card compact danger-border">
+                    <h2 class="modal-title red-text">GAME OVER</h2>
+                    <p id="gameover-reason" class="modal-desc">Jonlaringiz tugadi!</p>
+                    <div class="final-stats">
+                        <div>Yig‘ilgan tangalar: <strong id="go-coins">0</strong></div>
+                        <div>Umumiy ball: <strong id="go-score" class="gold-text">0</strong></div>
+                        <div>Eng yuqori natija: <strong id="go-best" class="blue-text">0</strong></div>
+                    </div>
+                    <div class="action-buttons">
+                        <button id="btn-restart-go" class="primary-btn">RESTART — QAYTA O‘YNASH</button>
+                        <button id="btn-menu-go" class="secondary-btn">BOSH MENYU</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- G'ALABA OYNASI (VICTORY) -->
+            <div id="victory-screen" class="overlay">
+                <div class="modal-card compact gold-border">
+                    <div class="badge gold-badge">CHECHIM TOPILDI • G‘ALABA!</div>
+                    <h2 class="modal-title gold-text">TABRIKLAYMIZ!</h2>
+                    <p class="modal-desc">Barcha 5 ta darajani muvaffaqiyatli yakunladingiz!</p>
+                    <div class="final-stats">
+                        <div>Jami tangalar: <strong id="vic-coins">0</strong></div>
+                        <div>Yakuniy ball: <strong id="vic-score" class="gold-text">0</strong></div>
+                        <div>Rekord natija: <strong id="vic-best" class="blue-text">0</strong></div>
+                    </div>
+                    <div class="action-buttons">
+                        <button id="btn-restart-vic" class="primary-btn">YANA O‘YNASH</button>
+                        <button id="btn-menu-vic" class="secondary-btn">BOSH MENYU</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- TELEFON UCHUN SENSORLI BOSHQARUV (D-PAD) -->
+        <div id="mobile-controls" class="hidden">
+            <div class="dpad">
+                <button class="dpad-btn up" data-dir="up">▲</button>
+                <button class="dpad-btn left" data-dir="left">◀</button>
+                <button class="dpad-btn right" data-dir="right">▶</button>
+                <button class="dpad-btn down" data-dir="down">▼</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
